@@ -32,23 +32,17 @@ class DatabaseSeeder extends Seeder
         } else {
             $users = ['admin', 'nakes', 'user'];
         }
-        $dataUsers = [];
-
-        $dataUsers = [];
+        $userModels = [];
         for ($i = 0; $i < count($users); $i++) {
             $email = strtolower($users[$i]);
-            array_push($dataUsers, [
+            $userModels[] = User::create([
                 'name' => str_replace('_', ' ', $users[$i]),
                 'email' => str_replace(' ', '-', $email) . '@gmail.com',
                 'phone' => '082' . random_int(30000000, 99999999),
                 'email_verified_at' => now(),
                 'password'          => Hash::make('password'),
-                'created_at'        => date('Y-m-d H:i:s'),
-                'updated_at'        => date('Y-m-d H:i:s'),
             ]);
         }
-
-        User::insert($dataUsers);
 
         $authorities = config('permission.authorities');
         $permission = [];
@@ -106,9 +100,11 @@ class DatabaseSeeder extends Seeder
         // $role->givePermissionTo($permission);
         // $permission->assignRole($role);
 
-        User::find(1)->assignRole($admin);
-        User::find(2)->assignRole($nakes);
-        User::find(3)->assignRole($user);
+        $userModels[0]->assignRole($admin);
+        if ($environment != 'production') {
+            $userModels[1]->assignRole($nakes);
+            $userModels[2]->assignRole($user);
+        }
 
         // Assign Role
         // User::find(1)->assignRole('1');
